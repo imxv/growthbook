@@ -122,6 +122,9 @@ export async function getSignedImageToken(
   req: AuthRequest<{ path: string }>,
   res: Response<SignedImageUrlResponse>,
 ) {
+  // Presigned URL expires in 15 min; CDNs must not cache this response.
+  res.setHeader("Cache-Control", "no-store");
+
   const context = getContextFromReq(req);
   const org = context.org;
 
@@ -206,6 +209,9 @@ export async function getSignedPublicImageToken(
   req: Request<{ path: string }>,
   res: Response<SignedImageUrlResponse | { status: number; message: string }>,
 ) {
+  // Presigned URL expires in 15 min; CDNs must not cache this response.
+  res.setHeader("Cache-Control", "no-store");
+
   // Get the shareUid and shareType from query parameters
   const shareUid = req.query.shareUid as string | undefined;
   const shareType = req.query.shareType as "experiment" | "report" | undefined;
